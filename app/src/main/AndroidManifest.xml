@@ -1,0 +1,27 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+<uses-permission android:name="android.permission.BLUETOOTH" android:maxSdkVersion="30">
+</uses-permission>
+<uses-permission android:name="android.permission.BLUETOOTH_ADMIN" android:maxSdkVersion="30">
+</uses-permission>
+<uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" android:maxSdkVersion="30">
+</uses-permission>
+<uses-permission android:name="android.permission.BLUETOOTH_SCAN" android:usesPermissionFlags="neverForLocation">
+</uses-permission>
+<uses-permission android:name="android.permission.BLUETOOTH_CONNECT">
+</uses-permission>
+<uses-permission android:name="android.permission.FOREGROUND_SERVICE"/>
+<uses-permission android:name="android.permission.FOREGROUND_SERVICE_CONNECTED_DEVICE"/>
+<uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
+<application android:label="Veyra" android:allowBackup="false">
+<service android:name=".Bridge" android:foregroundServiceType="connectedDevice" android:exported="false"/>
+<activity android:name="ru.veyra.Main" android:exported="true">
+<intent-filter>
+<action android:name="android.intent.action.MAIN">
+</action>
+<category android:name="android.intent.category.LAUNCHER">
+</category>
+</intent-filter>
+</activity>
+</application>
+</manifest>

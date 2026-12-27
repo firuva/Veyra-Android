@@ -1,0 +1,12 @@
+plugins { id 'com.android.application' version '8.5.2' }
+android {
+    namespace 'ru.veyra'
+    compileSdk 34
+    defaultConfig {
+        applicationId 'ru.veyra'
+        minSdk 26
+        targetSdk 34
+        versionCode 1
+        versionName '1.0.0'
+    }
+}
