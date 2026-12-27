@@ -30,7 +30,7 @@ public final class Bridge extends Service {
         PendingIntent open=PendingIntent.getActivity(this,0,new Intent(this,Main.class)
             .addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP),PendingIntent.FLAG_IMMUTABLE);
         Notification.Builder b=new Notification.Builder(this,"link").setContentTitle("Veyra")
-            .setSmallIcon(android.R.drawable.stat_sys_data_bluetooth).setContentText(text)
+            .setSmallIcon(android.R.drawable.ic_popup_sync).setContentText(text)
             .setContentIntent(open).setOngoing(true).setOnlyAlertOnce(true);
         String action=ready||Main.link!=null?"stop":"retry";
         PendingIntent pi=PendingIntent.getService(this,1,new Intent(this,Bridge.class).setAction(action),PendingIntent.FLAG_IMMUTABLE);
