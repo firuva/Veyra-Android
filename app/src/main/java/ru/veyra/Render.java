@@ -38,7 +38,9 @@ final class Render implements Runnable {
         set("charge","Заряд\n"+Main.battery+("—".equals(Main.battery)?"":" %"));
         set("pulse","Пульс\n"+Main.heart+("—".equals(Main.heart)?"":" уд/мин"));
         set("details","Модель   "+Main.model+"\nПрошивка   "+Main.firmware);
-        set("profile","Профиль Bluetooth\n"+Main.profile);
+        Channels a=Channels.current;
+        set("profile",a==null?"Профиль Bluetooth\n"+Main.profile:a.summary(false));
+        Main.root.findViewWithTag("power").setVisibility(a!=null&&a.canAsk()?View.VISIBLE:View.GONE);
         Main.root.findViewWithTag("again").setVisibility(Main.link==null?View.VISIBLE:View.GONE);
     }
 }

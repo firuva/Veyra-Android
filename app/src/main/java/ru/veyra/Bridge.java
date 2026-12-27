@@ -51,6 +51,11 @@ public final class Bridge extends Service {
         return START_NOT_STICKY;
     }
     private void closeLink(){
+        if(Channels.current!=null){
+            Main.report+="\n"+Channels.current.summary(true);
+            Channels.current.h.removeCallbacksAndMessages(null);
+            Channels.current=null;
+        }
         ready=false;h.removeCallbacks(timeout);h.removeCallbacks(retry);
         BluetoothGatt old=Main.link;Main.link=null;
         if(old!=null)try{old.close();}catch(SecurityException ignored){}

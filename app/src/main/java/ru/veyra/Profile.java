@@ -20,7 +20,7 @@ final class Profile {
         return b.toString();
     }
     static String inspect(BluetoothGatt g){
-        StringBuilder b=new StringBuilder("Veyra 1.0.1 · Android API ").append(android.os.Build.VERSION.SDK_INT);
+        StringBuilder b=new StringBuilder("Veyra 1.0.2 · Android API ").append(android.os.Build.VERSION.SDK_INT);
         Set<String> ids=new HashSet<>();
         int count=0;
         for(BluetoothGattService s:g.getServices()){

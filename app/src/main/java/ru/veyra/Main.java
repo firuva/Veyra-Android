@@ -19,7 +19,7 @@ public class Main extends Activity {
     public static volatile String battery;
     public static volatile String heart;
     public static volatile String model;
-    public static volatile String report="Veyra 1.0.1 · Сервисы ещё не обнаружены";
+    public static volatile String report="Veyra 1.0.2 · Сервисы ещё не обнаружены";
     static String profile="Нет данных",firmware="—";
     public static volatile SharedPreferences prefs;
     public static volatile BluetoothLeScanner scanner;
@@ -44,7 +44,7 @@ public class Main extends Activity {
         scroll.addView(layout);
         this.setContentView(scroll);
         TextView title = new TextView(this);
-        title.setText("◢  VEYRA   /   1.0.1");
+        title.setText("◢  VEYRA   /   1.0.2");
         title.setTextSize(27.0f);
         title.setTextColor(-39680);
         layout.addView(title);
@@ -56,6 +56,11 @@ public class Main extends Activity {
         Main.surface(panel, -15395563);
         layout.addView(panel, -1, -2);
         Render.setup(layout);
+        Button ask=new Button(this);
+        ask.setText("Проверить заряд · тест");ask.setAllCaps(false);ask.setTag("power");
+        ask.setTextColor(0xffffffff);surface(ask,0xff32475b);
+        ask.setOnClickListener(v->{if(Channels.current!=null)Channels.current.request();});
+        addControl(ask);
         LinearLayout list = new LinearLayout(this);
         Main.devices = list;
         list.setOrientation(1);
@@ -140,7 +145,7 @@ public class Main extends Activity {
     }
     public static void halt() {
         if (Main.scanner != null) {
-            try{Main.scanner.stopScan(Main.searcher);}catch(SecurityException ignored){}
+            try{Main.scanner.stopScan(Main.searcher);}catch(SecurityException | IllegalStateException ignored){}
             Main.scanner = null;
         }
         if(Bridge.current!=null)Bridge.current.end();
@@ -164,7 +169,7 @@ public class Main extends Activity {
         if (match == true) {
             Intent send = new Intent("android.intent.action.SEND");
             send.setType("text/plain");
-            send.putExtra("android.intent.extra.TEXT", Main.report);
+            send.putExtra("android.intent.extra.TEXT", Main.report+(Channels.current==null?"":"\n"+Channels.current.summary(true)));
             Intent chooser = Intent.createChooser(send, "Диагностика");
             Main.screen.startActivity(chooser);
             return;
@@ -186,19 +191,29 @@ public class Main extends Activity {
         }
         Main.permit(tag);
     }
+    private String afterPermission;
+    public void onRequestPermissionsResult(int request,String[] names,int[] results){
+        super.onRequestPermissionsResult(request,names,results);
+        if(request!=1||afterPermission==null)return;
+        String next=afterPermission;afterPermission=null;
+        if(results.length==0)return;
+        for(int result:results)if(result!=0){status="Нет разрешения для поиска";refresh();return;}
+        permit(next);
+    }
     public static void permit(String tag) {
+        Main.screen.afterPermission=tag;
         int sdk = Build.VERSION.SDK_INT;
         if (sdk >= 31) {
             int grant = Main.screen.checkSelfPermission("android.permission.BLUETOOTH_SCAN");
             if (grant != 0) {
-                Main.status = "Разрешите доступ и повторите поиск";
+                Main.status = "Разрешите доступ для поиска";
                 Main.refresh();
                 Main.screen.requestPermissions(new String[]{"android.permission.BLUETOOTH_SCAN","android.permission.BLUETOOTH_CONNECT"}, 1);
                 return;
             }
             grant = Main.screen.checkSelfPermission("android.permission.BLUETOOTH_CONNECT");
             if (grant != 0) {
-                Main.status = "Разрешите доступ и повторите поиск";
+                Main.status = "Разрешите доступ для поиска";
                 Main.refresh();
                 Main.screen.requestPermissions(new String[]{"android.permission.BLUETOOTH_SCAN","android.permission.BLUETOOTH_CONNECT"}, 1);
                 return;
@@ -207,7 +222,7 @@ public class Main extends Activity {
         if (sdk < 31 && tag.equals("scan")) {
             int grant = Main.screen.checkSelfPermission("android.permission.ACCESS_FINE_LOCATION");
             if (grant != 0) {
-                Main.status = "Разрешите доступ и повторите поиск";
+                Main.status = "Разрешите доступ для поиска";
                 Main.refresh();
                 Main.screen.requestPermissions(new String[]{"android.permission.ACCESS_FINE_LOCATION"}, 1);
                 return;

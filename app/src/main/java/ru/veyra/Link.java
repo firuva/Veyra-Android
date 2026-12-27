@@ -43,6 +43,7 @@ public class Link extends BluetoothGattCallback {
         editor.apply();
         Main.status = "Подключено";
         Main.refresh();
+        if(Channels.begin(gatt))return;
         Main.phase = 0;
         Main.next();
     }
@@ -73,6 +74,7 @@ public class Link extends BluetoothGattCallback {
         if (gatt != Main.link) {
             return;
         }
+        if(Channels.current!=null&&Channels.current.descriptor(desc,error))return;
         if (error == 0) {
             Main.status = "Подключено • датчик пульса активен";
             Main.refresh();
@@ -85,6 +87,7 @@ public class Link extends BluetoothGattCallback {
             return;
         }
         UUID id = ch.getUuid();
+        if(Channels.current!=null)Channels.current.received(id,ch.getValue());
         UUID hr = UUID.fromString("00002a37-0000-1000-8000-00805f9b34fb");
         boolean match = id.equals(hr);
         if (match == false) {
@@ -101,5 +104,12 @@ public class Link extends BluetoothGattCallback {
             return;
         }
         Main.number(ch, 17, 1);
+    }
+
+    public void onCharacteristicWrite(BluetoothGatt g,BluetoothGattCharacteristic c,int status){
+        Channels a=Channels.current;
+        if(g==Main.link&&a!=null&&a.waiting&&status!=0&&Channels.RX.equals(c.getUuid())){
+            a.waiting=false;a.result="Ошибка отправки "+status;Main.refresh();
+        }
     }
 }
