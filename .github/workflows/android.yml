@@ -27,7 +27,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -eu
-          cp app/build/outputs/apk/debug/app-debug.apk Veyra-1.0.0-test.apk
-          "$ANDROID_HOME/build-tools/34.0.0/apksigner" verify --verbose Veyra-1.0.0-test.apk
-          test "$(stat -c%s Veyra-1.0.0-test.apk)" -le 60000000
-          gh release create v1.0.0-test Veyra-1.0.0-test.apk --target "$GITHUB_SHA" --prerelease --title "Veyra 1.0.0 · тест" --notes "Android 8–14. Поиск BLE, диагностика GATT, статус подключения. Совместимость с PiXAi HK89 Pro ещё проверяется. Тестовая подпись: для следующих сборок может понадобиться переустановка."
+          cp app/build/outputs/apk/debug/app-debug.apk Veyra-1.0.1-test.apk
+          "$ANDROID_HOME/build-tools/34.0.0/apksigner" verify --verbose Veyra-1.0.1-test.apk
+          test "$(stat -c%s Veyra-1.0.1-test.apk)" -le 60000000
+          gh release create v1.0.1-test Veyra-1.0.1-test.apk --target "$GITHUB_SHA" --prerelease --title "Veyra 1.0.1 · тест" --notes "Android 8–14. Карточки часов, заряда и пульса. Без рекламы и регистрации. Приоритет HK89 при поиске, чтение версии прошивки через стандартный сервис, анализ профилей C6A2 и UART, экспорт свойств GATT без адреса часов. Совместимость с PiXAi HK89 Pro ещё проверяется. Тестовая подпись: если версия 1.0.0 установлена, удалите её перед установкой."

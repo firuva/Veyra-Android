@@ -18,7 +18,7 @@ public class Link extends BluetoothGattCallback {
         if (state == 2 && error == 0) {
             Main.status = "Поиск сервисов…";
             Main.refresh();
-            boolean started = gatt.discoverServices();
+            boolean started=false;try{started=gatt.discoverServices();}catch(SecurityException ignored){}
             if (started == true) {
                 return;
             }
@@ -35,11 +35,7 @@ public class Link extends BluetoothGattCallback {
         }
         if(Bridge.current==null)return;
         Bridge.current.connected();
-        Main.report="Veyra 1.0 · GATT";
-        for(BluetoothGattService svc:gatt.getServices()){
-            Main.report+="\n"+svc.getUuid();
-            for(BluetoothGattCharacteristic c:svc.getCharacteristics())Main.report+="\n  "+c.getUuid()+" • "+c.getProperties();
-        }
+        Main.profile=Profile.inspect(gatt);
         BluetoothDevice remote = gatt.getDevice();
         String address = remote.getAddress();
         SharedPreferences.Editor editor = Main.prefs.edit();
@@ -57,6 +53,11 @@ public class Link extends BluetoothGattCallback {
         if (error == 0) {
             if (Main.phase == 1) {
                 Main.number(ch, 17, 0);
+            }
+            if (Main.phase == 4) {
+                String version=ch.getStringValue(0);
+                if(version!=null)Main.firmware=version.trim();
+                Main.refresh();
             }
             if (Main.phase == 2) {
                 String name = ch.getStringValue(0);

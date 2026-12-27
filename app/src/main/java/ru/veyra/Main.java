@@ -19,7 +19,8 @@ public class Main extends Activity {
     public static volatile String battery;
     public static volatile String heart;
     public static volatile String model;
-    public static volatile String report;
+    public static volatile String report="Veyra 1.0.1 · Сервисы ещё не обнаружены";
+    static String profile="Нет данных",firmware="—";
     public static volatile SharedPreferences prefs;
     public static volatile BluetoothLeScanner scanner;
     public static volatile Search searcher;
@@ -30,6 +31,7 @@ public class Main extends Activity {
     public void onCreate(Bundle state) {
         super.onCreate(state);
         this.requestWindowFeature(1);
+        getWindow().setStatusBarColor(0xff0b0c0f);getWindow().setNavigationBarColor(0xff0b0c0f);
         Main.screen = this;
         SharedPreferences store = this.getSharedPreferences("local", 0);
         Main.prefs = store;
@@ -42,7 +44,7 @@ public class Main extends Activity {
         scroll.addView(layout);
         this.setContentView(scroll);
         TextView title = new TextView(this);
-        title.setText("◢  VEYRA");
+        title.setText("◢  VEYRA   /   1.0.1");
         title.setTextSize(27.0f);
         title.setTextColor(-39680);
         layout.addView(title);
@@ -53,6 +55,7 @@ public class Main extends Activity {
         panel.setPadding(28, 42, 28, 42);
         Main.surface(panel, -15395563);
         layout.addView(panel, -1, -2);
+        Render.setup(layout);
         LinearLayout list = new LinearLayout(this);
         Main.devices = list;
         list.setOrientation(1);
@@ -64,7 +67,7 @@ public class Main extends Activity {
         btn.setAllCaps(false);
         Main.surface(btn, -39680);
         btn.setTextColor(-16777216);
-        Main.root.addView(btn, -1, -2);
+        addControl(btn);
         layout.addView(list);
         btn = new Button(Main.screen);
         btn.setText("Подключить повторно");
@@ -74,7 +77,7 @@ public class Main extends Activity {
         btn.setAllCaps(false);
         Main.surface(btn, -14540254);
         btn.setTextColor(-1);
-        Main.root.addView(btn, -1, -2);
+        addControl(btn);
         btn = new Button(Main.screen);
         btn.setText("Отключить / остановить поиск");
         btn.setTag("stop");
@@ -83,7 +86,7 @@ public class Main extends Activity {
         btn.setAllCaps(false);
         Main.surface(btn, -14540254);
         btn.setTextColor(-1);
-        Main.root.addView(btn, -1, -2);
+        addControl(btn);
         btn = new Button(Main.screen);
         btn.setText("Экспорт диагностики");
         btn.setTag("share");
@@ -92,7 +95,7 @@ public class Main extends Activity {
         btn.setAllCaps(false);
         Main.surface(btn, -14540254);
         btn.setTextColor(-1);
-        Main.root.addView(btn, -1, -2);
+        addControl(btn);
         btn = new Button(Main.screen);
         btn.setText("Забыть часы");
         btn.setTag("forget");
@@ -101,7 +104,7 @@ public class Main extends Activity {
         btn.setAllCaps(false);
         Main.surface(btn, -14540254);
         btn.setTextColor(-1);
-        Main.root.addView(btn, -1, -2);
+        addControl(btn);
         if(Bridge.current==null){
             Main.clearData();Main.status="Часы не подключены";
         }
@@ -109,18 +112,23 @@ public class Main extends Activity {
         if(Build.VERSION.SDK_INT>=33 && checkSelfPermission("android.permission.POST_NOTIFICATIONS")!=0)
             requestPermissions(new String[]{"android.permission.POST_NOTIFICATIONS"},2);
     }
+    static void addControl(Button b){
+        LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(-1,-2);
+        lp.topMargin=(int)(10*b.getResources().getDisplayMetrics().density);
+        root.addView(b,lp);
+    }
     public static void surface(View view, int color) {
         GradientDrawable bg = new GradientDrawable();
         bg.setColor(color);
         bg.setCornerRadius(32.0f);
         view.setBackground(bg);
-        view.setMinimumHeight(115);
+        view.setMinimumHeight((int)(52*view.getResources().getDisplayMetrics().density));
     }
     public static void clearData() {
         Main.battery = "—";
         Main.heart = "—";
         Main.model = "—";
-        Main.report = "Veyra 1.0 • GATT";
+        profile="Нет данных"; firmware="—";
     }
     public static void refresh() {
         Bridge.update();
@@ -169,7 +177,7 @@ public class Main extends Activity {
         match = tag.equals("forget");
         if (match == true) {
             SharedPreferences.Editor editor = Main.prefs.edit();
-            editor.clear();
+            Main.report="Нет сохранённых данных"; editor.clear();
             editor.apply();
             Main.watch = null;
             Main.status = "Сохранённые часы удалены";
@@ -205,7 +213,7 @@ public class Main extends Activity {
                 return;
             }
         }
-        Main.start(tag);
+        try{Main.start(tag);}catch(SecurityException e){Main.status="Проверь разрешения Bluetooth";Main.refresh();}
     }
     public static void start(String tag) {
         BluetoothAdapter adapter = BluetoothAdapter.getDefaultAdapter();
@@ -233,8 +241,8 @@ public class Main extends Activity {
             Main.seen = unique;
             Main.status = "Поиск • выберите часы из списка";
             Main.refresh();
-            ble.startScan(cb);
-            Main.root.postDelayed(cb, 15000L);
+            try{ble.startScan(cb);}catch(SecurityException | IllegalStateException e){cb.onScanFailed(0);return;}
+            new Handler(Looper.getMainLooper()).postDelayed(cb, 15000L);
             return;
         }
         match = tag.equals("again");
@@ -266,8 +274,8 @@ public class Main extends Activity {
         if (label == null) {
             label = "BLE";
         }
-        String text = label.concat("  •  ");
-        text = text.concat(address);
+        boolean target=label.toUpperCase(Locale.ROOT).replace(" ","").contains("HK89");
+        String text=(target?"★  ":"")+label+"  ·  …"+address.substring(address.length()-5);
         Button btn = new Button(Main.screen);
         btn.setText(text);
         btn.setTag(address);
@@ -276,7 +284,8 @@ public class Main extends Activity {
         btn.setAllCaps(false);
         Main.surface(btn, -14540254);
         btn.setTextColor(-1);
-        Main.devices.addView(btn, -1, -2);
+        if(target){btn.setTextColor(0xffff914c);Main.devices.addView(btn,0);}
+        else Main.devices.addView(btn, -1, -2);
     }
     public static void probe(String service, String characteristic, int step) {
         Main.phase = step;
@@ -286,9 +295,6 @@ public class Main extends Activity {
             UUID cid = UUID.fromString(characteristic);
             BluetoothGattCharacteristic ch = svc.getCharacteristic(cid);
             if (ch != null) {
-                String record = Main.report.concat("\n");
-                record = record.concat(characteristic);
-                Main.report = record;
                 if (step == 3) {
                     Main.subscribe(ch);
                     return;
@@ -311,6 +317,10 @@ public class Main extends Activity {
             return;
         }
         if (Main.phase == 2) {
+            Main.probe("0000180a-0000-1000-8000-00805f9b34fb", "00002a26-0000-1000-8000-00805f9b34fb", 4);
+            return;
+        }
+        if (Main.phase == 4) {
             Main.probe("0000180d-0000-1000-8000-00805f9b34fb", "00002a37-0000-1000-8000-00805f9b34fb", 3);
             return;
         }

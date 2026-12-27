@@ -18,7 +18,7 @@ public class Search extends ScanCallback implements Runnable {
         if (Main.scanner == null) {
             return;
         }
-        Main.scanner.stopScan(this);
+        try{Main.scanner.stopScan(this);}catch(SecurityException | IllegalStateException ignored){}
         Main.scanner = null;
         Main.status = "Поиск завершён • выберите часы или повторите";
         Main.refresh();
@@ -31,7 +31,7 @@ public class Search extends ScanCallback implements Runnable {
             return;
         }
         BluetoothDevice remote = result.getDevice();
-        Main.add(remote);
+        try{Main.add(remote);}catch(SecurityException e){run();}
     }
     public void onScanFailed(int error) {
         if (this != Main.searcher) {

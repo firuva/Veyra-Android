@@ -7,6 +7,7 @@ import android.os.*;
 public final class Bridge extends Service {
     static volatile Bridge current;
     static volatile boolean ready;
+    private String previous="";
     private final Handler h=new Handler(Looper.getMainLooper());
     private int attempt;
     private String addr;
@@ -27,6 +28,9 @@ public final class Bridge extends Service {
     private void notifyState(){
         String text=Main.status;
         if(ready&&!"—".equals(Main.battery))text+=" · "+Main.battery+"%";
+        String fingerprint=text+"|"+ready+"|"+(Main.link!=null);
+        if(previous.equals(fingerprint))return;
+        previous=fingerprint;
         PendingIntent open=PendingIntent.getActivity(this,0,new Intent(this,Main.class)
             .addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP),PendingIntent.FLAG_IMMUTABLE);
         Notification.Builder b=new Notification.Builder(this,"link").setContentTitle("Veyra")
@@ -42,7 +46,7 @@ public final class Bridge extends Service {
         if(i==null||"stop".equals(i.getAction())){end();return START_NOT_STICKY;}
         if(i.hasExtra("address"))addr=i.getStringExtra("address");
         if(!BluetoothAdapter.checkBluetoothAddress(addr)){end();return START_NOT_STICKY;}
-        active=true;attempt=0;
+        active=true;attempt=0;previous="";
         try{notifyState();dial();}catch(SecurityException e){end();}
         return START_NOT_STICKY;
     }
