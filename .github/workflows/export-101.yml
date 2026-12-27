@@ -1,0 +1,24 @@
+name: Verify APK 1.0.1 for distribution
+on:
+  push:
+    paths: ['.github/workflows/export-101.yml']
+permissions:
+  contents: write
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify original release and prepare distribution
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -eu
+          gh release download v1.0.1-test -p Veyra-1.0.1-test.apk
+          echo "9cb3b6348b87778a4c62b856cb720184ea8f298e4043705626ea289bf965235b  Veyra-1.0.1-test.apk" | sha256sum -c -
+          git checkout --orphan distribution-101
+          git rm -rf -q .
+          split -b 3000 -d Veyra-1.0.1-test.apk part
+          git add part*
+          git -c user.name=github-actions -c user.email=41898282+github-actions[bot]@users.noreply.github.com commit -m 'Verify and stage signed APK'
+          git push origin HEAD:distribution-101
